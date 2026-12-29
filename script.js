@@ -33,6 +33,10 @@
   let finished = false;
   let samples = [];
   let scrollOffset = 0;
+  let renderFrame = 0;
+  let typingPauseTimeoutId = 0;
+  let positionNodes = [];
+  let renderedValue = "";
 
   function makeText() {
     const chosen = [];
@@ -43,9 +47,9 @@
   }
 
   function render() {
-    const typed = input.value;
     const fragment = document.createDocumentFragment();
     let characterIndex = 0;
+    const newPositionNodes = [];
     const words = target.split(" ");
 
     words.forEach((word, wordIndex) => {
@@ -56,11 +60,7 @@
         const character = document.createElement("span");
         character.className = "character";
         character.textContent = word[index];
-        if (characterIndex < typed.length) {
-          character.classList.add(typed[characterIndex] === target[characterIndex] ? "correct" : "incorrect");
-        } else if (characterIndex === typed.length && !finished) {
-          character.classList.add("current");
-        }
+        newPositionNodes[characterIndex] = character;
         wordNode.append(character);
         characterIndex += 1;
       }
@@ -70,37 +70,87 @@
         const space = document.createElement("span");
         space.className = "word-space";
         space.textContent = " ";
+        newPositionNodes[characterIndex] = space;
         fragment.append(space);
         characterIndex += 1;
       }
     });
 
     wordsNode.replaceChildren(fragment);
+    positionNodes = newPositionNodes;
+    renderedValue = "";
+    updateRenderedText(true);
+  }
+
+  function updateRenderedText(force = false) {
+    const typed = input.value;
+    let commonPrefix = 0;
+    if (!force) {
+      while (
+        commonPrefix < renderedValue.length &&
+        commonPrefix < typed.length &&
+        renderedValue[commonPrefix] === typed[commonPrefix]
+      ) {
+        commonPrefix += 1;
+      }
+    }
+
+    const firstChangedIndex = force ? 0 : Math.max(0, commonPrefix - 1);
+    const lastChangedIndex = Math.min(
+      positionNodes.length - 1,
+      Math.max(renderedValue.length, typed.length)
+    );
+    for (let index = firstChangedIndex; index <= lastChangedIndex; index += 1) {
+      const position = positionNodes[index];
+      if (!position.classList.contains("word-space")) {
+        position.classList.remove("correct", "incorrect");
+        if (index < typed.length) {
+          position.classList.add(typed[index] === target[index] ? "correct" : "incorrect");
+        }
+      }
+      position.classList.toggle("current", !finished && index === typed.length);
+    }
+
+    renderedValue = typed;
     updateCaretAndScroll();
   }
 
   function updateCaretAndScroll() {
     if (finished) {
+      cancelAnimationFrame(renderFrame);
+      renderFrame = 0;
       caretNode.style.opacity = "0";
       return;
     }
 
-    const currentCharacter = wordsNode.querySelector(".character.current");
-    const caretTarget = currentCharacter
-      ? currentCharacter
-      : [...wordsNode.querySelectorAll(".character")].at(-1);
+    cancelAnimationFrame(renderFrame);
+    renderFrame = requestAnimationFrame(() => {
+      renderFrame = 0;
+      const currentPosition = wordsNode.querySelector(".character.current, .word-space.current");
+      const caretTarget = currentPosition
+        ? currentPosition
+        : [...wordsNode.querySelectorAll(".character")].at(-1);
+      if (!caretTarget) return;
 
-    if (!caretTarget) return;
-
-    requestAnimationFrame(() => {
       const areaRect = area.getBoundingClientRect();
       const targetRect = caretTarget.getBoundingClientRect();
-      const x = currentCharacter
+      const currentTransform = window.getComputedStyle(wordsNode).transform;
+      const currentOffset = currentTransform === "none"
+        ? 0
+        : -new DOMMatrixReadOnly(currentTransform).m42;
+      const naturalTop = targetRect.top - areaRect.top + currentOffset;
+      const lineHeight = Number.parseFloat(window.getComputedStyle(wordsNode).lineHeight);
+      const targetTop = Math.max(0, (area.clientHeight - lineHeight) / 2);
+      scrollOffset = Math.max(0, naturalTop - targetTop);
+      wordsNode.style.transform = `translate3d(0, -${scrollOffset}px, 0)`;
+
+      const x = currentPosition
         ? targetRect.left - areaRect.left
         : targetRect.right - areaRect.left;
-      const y = targetRect.top - areaRect.top;
+      const y = naturalTop - scrollOffset;
+      caretNode.style.left = `${x}px`;
+      caretNode.style.top = `${y}px`;
       caretNode.style.height = `${targetRect.height}px`;
-      caretNode.style.transform = `translate3d(${x}px, ${y}px, 0)`;
     });
   }
 
@@ -141,6 +191,7 @@
     if (finished) return;
     finished = true;
     clearInterval(intervalId);
+    clearTypingPause();
     area.classList.remove("is-active");
     const { wpm, rawWpm, accuracy, correct } = getStats();
     const elapsedSeconds = Math.min(duration, Math.max((Date.now() - startedAt) / 1000, 1));
@@ -164,7 +215,7 @@
     renderChart();
     testCardNode.classList.add("is-finished");
     resultNode.classList.add("is-visible");
-    render();
+    updateRenderedText();
   }
 
   function startTest() {
@@ -186,12 +237,16 @@
 
   function reset() {
     clearInterval(intervalId);
+    clearTypingPause();
+    cancelAnimationFrame(renderFrame);
+    renderFrame = 0;
     input.value = "";
     startedAt = 0;
     finished = false;
     scrollOffset = 0;
     target = makeText();
     wordsNode.style.transform = "translate3d(0, 0, 0)";
+    caretNode.style.opacity = "";
     timerNode.innerHTML = `${duration}<small>s</small>`;
     speedNode.innerHTML = "0<small> wpm</small>";
     accuracyNode.innerHTML = "100<small>%</small>";
@@ -203,11 +258,23 @@
     render();
   }
 
+  function clearTypingPause() {
+    clearTimeout(typingPauseTimeoutId);
+    typingPauseTimeoutId = 0;
+    area.classList.remove("is-typing");
+  }
+
   input.addEventListener("input", () => {
     if (finished) return;
     if (input.value.length > target.length) input.value = input.value.slice(0, target.length);
+    clearTimeout(typingPauseTimeoutId);
+    area.classList.add("is-typing");
+    typingPauseTimeoutId = window.setTimeout(() => {
+      typingPauseTimeoutId = 0;
+      area.classList.remove("is-typing");
+    }, 3000);
     if (input.value.length) startTest();
-    render();
+    updateRenderedText();
     updateStats();
     if (input.value.length === target.length) stopTest();
   });

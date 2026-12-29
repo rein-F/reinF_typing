@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10151d">
+  <title>reinF Typing — Find your flow</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10151d;
+      --surface: #171e29;
+      --surface-raised: #1d2633;
+      --text: #dce5f1;
+      --muted: #78879b;
+      --subtle: #4a586a;
+      --blue: #55a7ff;
+      --blue-bright: #7dbaff;
+      --green: #67d6a0;
+      --red: #ff7185;
+      --border: #263243;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(35, 83, 133, .12), transparent 49%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    button { font: inherit; }
+
+    .shell {
+      width: min(1050px, calc(100% - 48px));
+      min-height: 100vh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 32px 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #5db2ff, #367ee9);
+      color: #0c1725;
+      font-size: 19px;
+      font-weight: 850;
+      box-shadow: 0 5px 22px rgba(58, 140, 240, .22);
+    }
+
+    .brand-name { font-size: 18px; font-weight: 720; letter-spacing: -.04em; }
+    .brand-name span { color: var(--blue); }
+
+    .header-note { color: var(--muted); font-size: 13px; }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 40px 0 70px;
+    }
+
+    .intro { margin-bottom: 32px; text-align: center; }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .19em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(29px, 5vw, 43px);
+      font-weight: 680;
+      letter-spacing: -.055em;
+    }
+
+    .subtitle { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
+
+    .test-card {
+      position: relative;
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: rgba(23, 30, 41, .92);
+      box-shadow: 0 20px 70px rgba(0, 0, 0, .2);
+    }
+
+    .toolbar {
+      display: flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 2px 18px;
+    }
+
+    .mode-label { color: var(--muted); font-size: 12px; font-weight: 650; }
+    .time-options { display: flex; gap: 6px; }
+
+    .time-button, .restart-button {
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background .16s ease, color .16s ease, transform .16s ease;
+    }
+
+    .time-button { min-width: 42px; padding: 8px 10px; font-size: 13px; }
+    .time-button:hover, .restart-button:hover { background: var(--surface-raised); color: var(--text); }
+    .time-button[aria-pressed="true"] { background: rgba(85, 167, 255, .13); color: var(--blue-bright); }
+    .time-button:focus-visible, .restart-button:focus-visible, .brand:focus-visible {
+      outline: 2px solid var(--blue-bright);
+      outline-offset: 3px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .stat {
+      padding: 13px 15px;
+      border: 1px solid rgba(38, 50, 67, .8);
+      border-radius: 11px;
+      background: rgba(16, 21, 29, .45);
+    }
+
+    .stat-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 11px; }
+    .stat-value { color: var(--text); font-size: 20px; font-variant-numeric: tabular-nums; font-weight: 680; }
+    .stat-value small { color: var(--muted); font-size: 12px; font-weight: 500; }
+    .timer-value { color: var(--blue-bright); }
+
+    .typing-area {
+      position: relative;
+      min-height: 164px;
+      overflow: hidden;
+      padding: 22px 20px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #121923;
+      cursor: text;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .typing-area:focus-within, .typing-area.is-active {
+      border-color: rgba(85, 167, 255, .6);
+      box-shadow: 0 0 0 3px rgba(85, 167, 255, .07);
+    }
+
+    .words {
+      color: var(--subtle);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: clamp(17px, 2.2vw, 21px);
+      line-height: 1.95;
+      overflow-wrap: anywhere;
+      user-select: none;
+    }
+
+    .character { position: relative; }
+    .character.correct { color: var(--text); }
+    .character.incorrect {
+      border-radius: 3px;
+      background: rgba(255, 113, 133, .17);
+      color: var(--red);
+    }
+
+    .character.current::before {
+      position: absolute;
+      top: 2px;
+      bottom: 1px;
+      left: -1px;
+      width: 2px;
+      border-radius: 2px;
+      background: var(--blue-bright);
+      content: "";
+      animation: blink 1s steps(2, start) infinite;
+    }
+
+    @keyframes blink { to { opacity: 0; } }
+
+    .typing-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      border: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .hint {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 13px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .hint kbd {
+      padding: 3px 6px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--surface);
+      color: #a7b5c8;
+      font: inherit;
+      font-size: 11px;
+    }
+
+    .restart-button { padding: 7px 10px; font-size: 12px; }
+    .result {
+      display: none;
+      margin-top: 20px;
+      padding: 16px 18px;
+      border: 1px solid rgba(85, 167, 255, .25);
+      border-radius: 11px;
+      background: rgba(85, 167, 255, .07);
+      color: var(--text);
+      text-align: center;
+    }
+
+    .result.is-visible { display: block; animation: appear .25s ease-out; }
+    .result strong { color: var(--blue-bright); }
+    @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    footer {
+      display: flex;
+      justify-content: center;
+      padding: 0 0 25px;
+      color: var(--subtle);
+      font-size: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .shell { width: min(100% - 28px, 500px); }
+      header { padding: 20px 0; }
+      main { padding: 35px 0 48px; }
+      .header-note { display: none; }
+      .test-card { padding: 16px; }
+      .toolbar { align-items: flex-start; flex-direction: column; gap: 10px; }
+      .typing-area { min-height: 185px; padding: 16px 13px; }
+      .stats { gap: 7px; }
+      .stat { padding: 11px 9px; }
+      .stat-value { font-size: 18px; }
+      .hint { align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="#" aria-label="reinF Typing home">
+        <span class="brand-mark" aria-hidden="true">r</span>
+        <span class="brand-name">reinF <span>Typing</span></span>
+      </a>
+      <span class="header-note">A little practice goes a long way.</span>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">Your daily typing practice</p>
+        <h1 id="page-title">Find your flow.</h1>
+        <p class="subtitle">Take a breath, focus, and let your fingers do the work.</p>
+      </section>
+
+      <section class="test-card" aria-label="Typing test">
+        <div class="toolbar">
+          <span class="mode-label">TIME</span>
+          <div class="time-options" role="group" aria-label="Test duration">
+            <button class="time-button" type="button" data-duration="15" aria-pressed="false">15</button>
+            <button class="time-button" type="button" data-duration="30" aria-pressed="true">30</button>
+            <button class="time-button" type="button" data-duration="60" aria-pressed="false">60</button>
+          </div>
+        </div>
+
+        <div class="stats" aria-live="polite">
+          <div class="stat"><span class="stat-label">Time</span><span class="stat-value timer-value" id="timer">30<small>s</small></span></div>
+          <div class="stat"><span class="stat-label">Speed</span><span class="stat-value" id="speed">0<small> wpm</small></span></div>
+          <div class="stat"><span class="stat-label">Accuracy</span><span class="stat-value" id="accuracy">100<small>%</small></span></div>
+        </div>
+
+        <div class="typing-area" id="typing-area">
+          <input class="typing-input" id="typing-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the words shown above">
+          <div class="words" id="words" aria-hidden="true"></div>
+        </div>
+        <div class="hint">
+          <span>Click the text and start typing <kbd>Esc</kbd> to restart</span>
+          <button class="restart-button" type="button" id="restart">↻ &nbsp;Restart</button>
+        </div>
+        <div class="result" id="result" role="status"></div>
+      </section>
+    </main>
+
+    <footer>Made for curious fingers <span aria-hidden="true">&nbsp;·&nbsp;</span> reinF Typing</footer>
+  </div>
+
+  <script>
+    (() => {
+      const vocabulary = (
+        "the quiet morning brings a fresh chance to learn and grow every small step can lead somewhere new " +
+        "take your time find a rhythm and let each word arrive with care practice makes the difficult feel " +
+        "simple when patience meets a little curiosity build a habit that works for you and enjoy the journey " +
+        "clear thoughts move freely across the page steady hands follow along ideas become real one keystroke " +
+        "at a time pause when you need to breathe then begin again with focus and confidence"
+      ).split(" ");
+
+      const input = document.querySelector("#typing-input");
+      const wordsNode = document.querySelector("#words");
+      const area = document.querySelector("#typing-area");
+      const timerNode = document.querySelector("#timer");
+      const speedNode = document.querySelector("#speed");
+      const accuracyNode = document.querySelector("#accuracy");
+      const resultNode = document.querySelector("#result");
+      const durationButtons = [...document.querySelectorAll("[data-duration]")];
+      let duration = 30;
+      let target = "";
+      let startedAt = 0;
+      let intervalId = 0;
+      let finished = false;
+
+      function makeText() {
+        const chosen = [];
+        while (chosen.join(" ").length < 380) {
+          chosen.push(vocabulary[Math.floor(Math.random() * vocabulary.length)]);
+        }
+        return chosen.join(" ");
+      }
+
+      function render() {
+        const typed = input.value;
+        const fragment = document.createDocumentFragment();
+        for (let index = 0; index < target.length; index += 1) {
+          const character = document.createElement("span");
+          character.className = "character";
+          character.textContent = target[index];
+          if (index < typed.length) {
+            character.classList.add(typed[index] === target[index] ? "correct" : "incorrect");
+          } else if (index === typed.length && !finished) {
+            character.classList.add("current");
+          }
+          fragment.append(character);
+        }
+        wordsNode.replaceChildren(fragment);
+      }
+
+      function getStats() {
+        const typed = input.value;
+        let correct = 0;
+        for (let index = 0; index < typed.length; index += 1) {
+          if (typed[index] === target[index]) correct += 1;
+        }
+        const elapsedMinutes = startedAt ? Math.max((Date.now() - startedAt) / 60000, 1 / 60) : 0;
+        return {
+          wpm: elapsedMinutes ? Math.round((correct / 5) / elapsedMinutes) : 0,
+          accuracy: typed.length ? Math.round((correct / typed.length) * 100) : 100
+        };
+      }
+
+      function updateStats() {
+        const { wpm, accuracy } = getStats();
+        speedNode.innerHTML = `${wpm}<small> wpm</small>`;
+        accuracyNode.innerHTML = `${accuracy}<small>%</small>`;
+      }
+
+      function stopTest() {
+        if (finished) return;
+        finished = true;
+        clearInterval(intervalId);
+        area.classList.remove("is-active");
+        const { wpm, accuracy } = getStats();
+        timerNode.innerHTML = `0<small>s</small>`;
+        speedNode.innerHTML = `${wpm}<small> wpm</small>`;
+        accuracyNode.innerHTML = `${accuracy}<small>%</small>`;
+        resultNode.innerHTML = `Nice work — <strong>${wpm} WPM</strong> with <strong>${accuracy}% accuracy</strong>. Ready for another round?`;
+        resultNode.classList.add("is-visible");
+        render();
+      }
+
+      function startTest() {
+        if (startedAt || finished) return;
+        startedAt = Date.now();
+        area.classList.add("is-active");
+        intervalId = window.setInterval(() => {
+          const remaining = Math.max(0, duration - Math.floor((Date.now() - startedAt) / 1000));
+          timerNode.innerHTML = `${remaining}<small>s</small>`;
+          updateStats();
+          if (remaining === 0) stopTest();
+        }, 100);
+      }
+
+      function reset() {
+        clearInterval(intervalId);
+        input.value = "";
+        startedAt = 0;
+        finished = false;
+        target = makeText();
+        timerNode.innerHTML = `${duration}<small>s</small>`;
+        speedNode.innerHTML = "0<small> wpm</small>";
+        accuracyNode.innerHTML = "100<small>%</small>";
+        resultNode.classList.remove("is-visible");
+        resultNode.textContent = "";
+        area.classList.remove("is-active");
+        render();
+      }
+
+      input.addEventListener("input", () => {
+        if (finished) return;
+        if (input.value.length > target.length) input.value = input.value.slice(0, target.length);
+        if (input.value.length) startTest();
+        render();
+        updateStats();
+        if (input.value.length === target.length) stopTest();
+      });
+
+      area.addEventListener("click", () => input.focus());
+      document.querySelector("#restart").addEventListener("click", () => {
+        reset();
+        input.focus();
+      });
+
+      durationButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          duration = Number(button.dataset.duration);
+          durationButtons.forEach((option) => option.setAttribute("aria-pressed", String(option === button)));
+          reset();
+          input.focus();
+        });
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          reset();
+          input.focus();
+        }
+        if (event.key === "Enter" && event.target === document.body) {
+          reset();
+          input.focus();
+        }
+      });
+
+      reset();
+    })();
+  </script>
+</body>
+</html>

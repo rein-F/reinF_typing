@@ -3,22 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10151d">
-  <title>reinF Typing — Find your flow</title>
+  <meta name="theme-color" content="#323437">
+  <title>reinF Typing — Typing practice</title>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #10151d;
-      --surface: #171e29;
-      --surface-raised: #1d2633;
-      --text: #dce5f1;
-      --muted: #78879b;
-      --subtle: #4a586a;
-      --blue: #55a7ff;
-      --blue-bright: #7dbaff;
-      --green: #67d6a0;
-      --red: #ff7185;
-      --border: #263243;
+      --bg: #323437;
+      --surface: #2c2e31;
+      --text: #d1d0c5;
+      --muted: #929292;
+      --subtle: #858585;
+      --accent: #e2b714;
+      --red: #ca4754;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
@@ -28,16 +24,14 @@
       min-width: 320px;
       min-height: 100vh;
       margin: 0;
-      background:
-        radial-gradient(ellipse at 50% 42%, rgba(35, 83, 133, .12), transparent 49%),
-        var(--bg);
+      background: var(--bg);
       color: var(--text);
     }
 
     button { font: inherit; }
 
     .shell {
-      width: min(1050px, calc(100% - 48px));
+      width: min(1440px, calc(100% - 64px));
       min-height: 100vh;
       margin: 0 auto;
       display: flex;
@@ -48,161 +42,116 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 32px 0;
+      padding: 28px 0;
     }
 
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
+      gap: 9px;
       color: var(--text);
       text-decoration: none;
     }
 
     .brand-mark {
-      display: grid;
-      width: 38px;
-      height: 38px;
-      place-items: center;
-      border-radius: 12px;
-      background: linear-gradient(145deg, #5db2ff, #367ee9);
-      color: #0c1725;
-      font-size: 19px;
-      font-weight: 850;
-      box-shadow: 0 5px 22px rgba(58, 140, 240, .22);
+      color: var(--accent);
+      font-size: 27px;
+      font-weight: 800;
+      line-height: 1;
     }
 
-    .brand-name { font-size: 18px; font-weight: 720; letter-spacing: -.04em; }
-    .brand-name span { color: var(--blue); }
+    .brand-name { font-size: 19px; font-weight: 650; letter-spacing: -.04em; }
+    .brand-name span { color: var(--accent); }
 
-    .header-note { color: var(--muted); font-size: 13px; }
+    .header-note { color: var(--subtle); font-size: 13px; }
 
     main {
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 40px 0 70px;
+      padding: 30px 0 60px;
     }
-
-    .intro { margin-bottom: 32px; text-align: center; }
-    .eyebrow {
-      margin: 0 0 10px;
-      color: var(--blue);
-      font-size: 11px;
-      font-weight: 750;
-      letter-spacing: .19em;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(29px, 5vw, 43px);
-      font-weight: 680;
-      letter-spacing: -.055em;
-    }
-
-    .subtitle { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
 
     .test-card {
-      position: relative;
-      padding: 24px;
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      background: rgba(23, 30, 41, .92);
-      box-shadow: 0 20px 70px rgba(0, 0, 0, .2);
+      width: 100%;
     }
 
     .toolbar {
       display: flex;
-      min-height: 42px;
       align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 0 2px 18px;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 30px;
     }
 
-    .mode-label { color: var(--muted); font-size: 12px; font-weight: 650; }
-    .time-options { display: flex; gap: 6px; }
+    .mode-label { color: var(--subtle); font-size: 12px; font-weight: 650; letter-spacing: .08em; }
+    .time-options {
+      display: flex;
+      gap: 3px;
+      padding: 4px;
+      border-radius: 9px;
+      background: var(--surface);
+    }
 
     .time-button, .restart-button {
       border: 0;
-      border-radius: 8px;
+      border-radius: 6px;
       background: transparent;
-      color: var(--muted);
+      color: var(--subtle);
       cursor: pointer;
-      transition: background .16s ease, color .16s ease, transform .16s ease;
+      transition: background .16s ease, color .16s ease;
     }
 
-    .time-button { min-width: 42px; padding: 8px 10px; font-size: 13px; }
-    .time-button:hover, .restart-button:hover { background: var(--surface-raised); color: var(--text); }
-    .time-button[aria-pressed="true"] { background: rgba(85, 167, 255, .13); color: var(--blue-bright); }
+    .time-button { min-width: 46px; padding: 8px 11px; font-size: 13px; }
+    .time-button:hover, .restart-button:hover { color: var(--text); }
+    .time-button[aria-pressed="true"] { color: var(--accent); }
     .time-button:focus-visible, .restart-button:focus-visible, .brand:focus-visible {
-      outline: 2px solid var(--blue-bright);
+      outline: 2px solid var(--accent);
       outline-offset: 3px;
     }
 
     .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 22px;
+      display: flex;
+      justify-content: center;
+      gap: clamp(28px, 7vw, 88px);
+      margin-bottom: 32px;
     }
 
-    .stat {
-      padding: 13px 15px;
-      border: 1px solid rgba(38, 50, 67, .8);
-      border-radius: 11px;
-      background: rgba(16, 21, 29, .45);
-    }
-
-    .stat-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 11px; }
-    .stat-value { color: var(--text); font-size: 20px; font-variant-numeric: tabular-nums; font-weight: 680; }
-    .stat-value small { color: var(--muted); font-size: 12px; font-weight: 500; }
-    .timer-value { color: var(--blue-bright); }
+    .stat { display: flex; align-items: baseline; gap: 8px; }
+    .stat-label { color: var(--subtle); font-size: 12px; }
+    .stat-value { color: var(--text); font-size: 17px; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .stat-value small { color: var(--subtle); font-size: 12px; font-weight: 500; }
+    .timer-value { color: var(--accent); }
 
     .typing-area {
       position: relative;
-      min-height: 164px;
-      overflow: hidden;
-      padding: 22px 20px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #121923;
+      min-height: 220px;
+      padding: 18px 0;
       cursor: text;
-      transition: border-color .2s ease, box-shadow .2s ease;
-    }
-
-    .typing-area:focus-within, .typing-area.is-active {
-      border-color: rgba(85, 167, 255, .6);
-      box-shadow: 0 0 0 3px rgba(85, 167, 255, .07);
     }
 
     .words {
       color: var(--subtle);
       font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-      font-size: clamp(17px, 2.2vw, 21px);
-      line-height: 1.95;
-      overflow-wrap: anywhere;
+      font-size: clamp(20px, 2.4vw, 31px);
+      line-height: 1.65;
+      overflow-wrap: break-word;
       user-select: none;
     }
 
     .character { position: relative; }
     .character.correct { color: var(--text); }
-    .character.incorrect {
-      border-radius: 3px;
-      background: rgba(255, 113, 133, .17);
-      color: var(--red);
-    }
+    .character.incorrect { color: var(--red); }
 
     .character.current::before {
       position: absolute;
-      top: 2px;
-      bottom: 1px;
-      left: -1px;
+      top: 4px;
+      bottom: 3px;
+      left: -2px;
       width: 2px;
-      border-radius: 2px;
-      background: var(--blue-bright);
+      border-radius: 1px;
+      background: var(--accent);
       content: "";
       animation: blink 1s steps(2, start) infinite;
     }
@@ -222,63 +171,56 @@
     .hint {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       gap: 12px;
-      margin-top: 13px;
-      color: var(--muted);
+      margin-top: 6px;
+      color: var(--subtle);
       font-size: 12px;
     }
 
     .hint kbd {
-      padding: 3px 6px;
-      border: 1px solid var(--border);
-      border-radius: 5px;
+      padding: 3px 5px;
+      border-radius: 4px;
       background: var(--surface);
-      color: #a7b5c8;
+      color: var(--muted);
       font: inherit;
       font-size: 11px;
     }
 
-    .restart-button { padding: 7px 10px; font-size: 12px; }
+    .restart-button { padding: 5px 7px; color: var(--subtle); font-size: 12px; }
     .result {
       display: none;
-      margin-top: 20px;
-      padding: 16px 18px;
-      border: 1px solid rgba(85, 167, 255, .25);
-      border-radius: 11px;
-      background: rgba(85, 167, 255, .07);
+      margin-top: 28px;
       color: var(--text);
       text-align: center;
     }
 
-    .result.is-visible { display: block; animation: appear .25s ease-out; }
-    .result strong { color: var(--blue-bright); }
-    @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .result.is-visible { display: block; }
+    .result strong { color: var(--accent); }
 
     footer {
       display: flex;
       justify-content: center;
-      padding: 0 0 25px;
+      padding: 0 0 24px;
       color: var(--subtle);
       font-size: 12px;
     }
 
     @media (max-width: 600px) {
-      .shell { width: min(100% - 28px, 500px); }
-      header { padding: 20px 0; }
-      main { padding: 35px 0 48px; }
+      .shell { width: min(100% - 32px, 520px); }
+      header { padding: 21px 0; }
+      main { padding: 30px 0 46px; }
       .header-note { display: none; }
-      .test-card { padding: 16px; }
-      .toolbar { align-items: flex-start; flex-direction: column; gap: 10px; }
-      .typing-area { min-height: 185px; padding: 16px 13px; }
-      .stats { gap: 7px; }
-      .stat { padding: 11px 9px; }
-      .stat-value { font-size: 18px; }
-      .hint { align-items: flex-start; }
+      .toolbar { margin-bottom: 25px; }
+      .stats { gap: 23px; margin-bottom: 24px; }
+      .stat { flex-direction: column; align-items: center; gap: 3px; }
+      .typing-area { min-height: 245px; padding: 14px 0; }
+      .words { font-size: clamp(19px, 5vw, 23px); line-height: 1.8; }
+      .hint { flex-wrap: wrap; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+      *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; }
     }
   </style>
 </head>
@@ -289,16 +231,10 @@
         <span class="brand-mark" aria-hidden="true">r</span>
         <span class="brand-name">reinF <span>Typing</span></span>
       </a>
-      <span class="header-note">A little practice goes a long way.</span>
+      <span class="header-note">A little practice, one word at a time.</span>
     </header>
 
     <main>
-      <section class="intro" aria-labelledby="page-title">
-        <p class="eyebrow">Your daily typing practice</p>
-        <h1 id="page-title">Find your flow.</h1>
-        <p class="subtitle">Take a breath, focus, and let your fingers do the work.</p>
-      </section>
-
       <section class="test-card" aria-label="Typing test">
         <div class="toolbar">
           <span class="mode-label">TIME</span>
@@ -311,7 +247,7 @@
 
         <div class="stats" aria-live="polite">
           <div class="stat"><span class="stat-label">Time</span><span class="stat-value timer-value" id="timer">30<small>s</small></span></div>
-          <div class="stat"><span class="stat-label">Speed</span><span class="stat-value" id="speed">0<small> wpm</small></span></div>
+          <div class="stat"><span class="stat-label">WPM</span><span class="stat-value" id="speed">0<small> wpm</small></span></div>
           <div class="stat"><span class="stat-label">Accuracy</span><span class="stat-value" id="accuracy">100<small>%</small></span></div>
         </div>
 
@@ -320,7 +256,8 @@
           <div class="words" id="words" aria-hidden="true"></div>
         </div>
         <div class="hint">
-          <span>Click the text and start typing <kbd>Esc</kbd> to restart</span>
+          <span>Click the text and start typing</span>
+          <span><kbd>Esc</kbd> to restart</span>
           <button class="restart-button" type="button" id="restart">↻ &nbsp;Restart</button>
         </div>
         <div class="result" id="result" role="status"></div>

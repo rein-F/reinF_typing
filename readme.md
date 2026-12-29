@@ -1,6 +1,12 @@
 # reinF Typing
 
-A lightweight, original typing-practice app with timed tests, live speed and accuracy, and a blue-accented interface.
+A lightweight typing-practice app with timed tests, live speed and accuracy, and a warm-accented interface.
+
+## Project files
+
+- `index.html` — page structure
+- `styles.css` — layout and visual styles
+- `script.js` — typing test behavior and results
 
 ## Run locally
 

@@ -13,6 +13,7 @@
   const timerNode = document.querySelector("#timer");
   const speedNode = document.querySelector("#speed");
   const accuracyNode = document.querySelector("#accuracy");
+  const caretNode = document.querySelector("#caret");
   const resultNode = document.querySelector("#result");
   const testCardNode = document.querySelector(".test-card");
   const resultWpmNode = document.querySelector("#result-wpm");
@@ -31,6 +32,7 @@
   let intervalId = 0;
   let finished = false;
   let samples = [];
+  let scrollOffset = 0;
 
   function makeText() {
     const chosen = [];
@@ -43,18 +45,63 @@
   function render() {
     const typed = input.value;
     const fragment = document.createDocumentFragment();
-    for (let index = 0; index < target.length; index += 1) {
-      const character = document.createElement("span");
-      character.className = "character";
-      character.textContent = target[index];
-      if (index < typed.length) {
-        character.classList.add(typed[index] === target[index] ? "correct" : "incorrect");
-      } else if (index === typed.length && !finished) {
-        character.classList.add("current");
+    let characterIndex = 0;
+    const words = target.split(" ");
+
+    words.forEach((word, wordIndex) => {
+      const wordNode = document.createElement("span");
+      wordNode.className = "word";
+
+      for (let index = 0; index < word.length; index += 1) {
+        const character = document.createElement("span");
+        character.className = "character";
+        character.textContent = word[index];
+        if (characterIndex < typed.length) {
+          character.classList.add(typed[characterIndex] === target[characterIndex] ? "correct" : "incorrect");
+        } else if (characterIndex === typed.length && !finished) {
+          character.classList.add("current");
+        }
+        wordNode.append(character);
+        characterIndex += 1;
       }
-      fragment.append(character);
-    }
+
+      fragment.append(wordNode);
+      if (wordIndex < words.length - 1) {
+        const space = document.createElement("span");
+        space.className = "word-space";
+        space.textContent = " ";
+        fragment.append(space);
+        characterIndex += 1;
+      }
+    });
+
     wordsNode.replaceChildren(fragment);
+    updateCaretAndScroll();
+  }
+
+  function updateCaretAndScroll() {
+    if (finished) {
+      caretNode.style.opacity = "0";
+      return;
+    }
+
+    const currentCharacter = wordsNode.querySelector(".character.current");
+    const caretTarget = currentCharacter
+      ? currentCharacter
+      : [...wordsNode.querySelectorAll(".character")].at(-1);
+
+    if (!caretTarget) return;
+
+    requestAnimationFrame(() => {
+      const areaRect = area.getBoundingClientRect();
+      const targetRect = caretTarget.getBoundingClientRect();
+      const x = currentCharacter
+        ? targetRect.left - areaRect.left
+        : targetRect.right - areaRect.left;
+      const y = targetRect.top - areaRect.top;
+      caretNode.style.height = `${targetRect.height}px`;
+      caretNode.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    });
   }
 
   function getStats() {
@@ -142,7 +189,9 @@
     input.value = "";
     startedAt = 0;
     finished = false;
+    scrollOffset = 0;
     target = makeText();
+    wordsNode.style.transform = "translate3d(0, 0, 0)";
     timerNode.innerHTML = `${duration}<small>s</small>`;
     speedNode.innerHTML = "0<small> wpm</small>";
     accuracyNode.innerHTML = "100<small>%</small>";
